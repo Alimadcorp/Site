@@ -164,7 +164,7 @@ app.get('/birthday/:group', rateLimit, async (req, res) => {
   if (!group) return res.status(400).json({ ok: false, error: 'Invalid group' })
 
   try {
-    const channel = `birthdaymad:${group}`
+    const channel = `birthdaymadv2:${group}`
     const r = await fetch(`${LOG_API}/pull?channel=${encodeURIComponent(channel)}`)
     const rawText = await r.text()
     const data = rawText ? JSON.parse(rawText) : {}
@@ -203,7 +203,7 @@ app.get('/birthday/:group', rateLimit, async (req, res) => {
 
     let ad = ''
     try {
-      const adRes = await fetch(`${LOG_API}/pull?channel=birthdaymad:ad`)
+      const adRes = await fetch(`${LOG_API}/pull?channel=birthdaymadv2:ad`)
       const adText = await adRes.text()
       const adData = adText ? JSON.parse(adText) : {}
       const rawAd = adData.logs?.[adData.logs.length - 1]?.text
@@ -236,7 +236,7 @@ app.post('/birthday/:group', rateLimit, async (req, res) => {
 
   try {
     const params = new URLSearchParams({
-      channel: `birthdaymad:${group}`,
+      channel: `birthdaymadv2:${group}`,
       text: JSON.stringify(entry),
       status: 'OK'
     })
