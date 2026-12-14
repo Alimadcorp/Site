@@ -172,6 +172,7 @@ app.get('/birthday/:group', rateLimit, async (req, res) => {
 
     const seen = new Set()
     const list = []
+    let tot = 0
 
     for (const row of logs) {
       try {
@@ -181,6 +182,7 @@ app.get('/birthday/:group', rateLimit, async (req, res) => {
         const key = `${u.name.toLowerCase()}|${(u.last || '').toLowerCase()}|${u.bday}`
         if (seen.has(key)) continue
         seen.add(key)
+        tot++
 
         const { days, nextTs } = nextWindow(u.bday)
         if (days >= 0 && days <= 7) {
@@ -208,7 +210,7 @@ app.get('/birthday/:group', rateLimit, async (req, res) => {
       ad = cleanStr(rawAd, 140)
     } catch {}
 
-    return res.json({ ok: true, list, ad })
+    return res.json({ ok: true, list, ad, total: tot })
   } catch (err) {
     console.error(err)
     return res.status(502).json({ ok: false, error: 'Storage unreachable' })
