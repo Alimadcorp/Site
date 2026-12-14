@@ -25,7 +25,6 @@ const hackabeat_url = 'https://beat.alimad.co'
 
 const app = express()
 app.use(cors())
-app.set('trust proxy', 1)
 app.use(express.json({ limit: '10kb' }))
 const port = 5501 // +1 coz ill run the static site on 5500
 
