@@ -13,6 +13,14 @@ import crypto from 'crypto'
 
 // hehe
 
+// birthday mad (https://github.com/Alimadcorp/birthday) related vars
+const LOG_API = 'https://log.alimad.co/api'
+const DEFAULT_IMG = 'https://img.itch.zone/aW1nLzE5NzkzNDEyLmpwZWc=/original/ACaNx8.jpeg'
+const GROUP_RE = /^[a-z0-9_-]{1,32}$/
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
+const IMG_RE = /^https:\/\/i\.ibb\.co\/[a-zA-Z0-9_-]+\/[a-zA-Z0-9_.-]+$/
+const validImg = (url) => url === DEFAULT_IMG || IMG_RE.test(url)
+
 const raw = fs.readFileSync('checked.csv', 'utf-8')
 const l = raw.split(',')
 
@@ -228,12 +236,6 @@ app.get('/bash/:id', (req, res) => {
     })
   }
 })
-
-// birthday mad (https://github.com/Alimadcorp/birthday) implementation
-const LOG_API = 'https://log.alimad.co/api'
-const GROUP_RE = /^[a-z0-9_-]{1,32}$/
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
-const IMG_RE = /^https:\/\/i\.ibb\.co\/[a-zA-Z0-9_-]+\/[a-zA-Z0-9_.-]+$/
 
 app.get('/birthday/:group', rateLimit, async (req, res) => {
   const group = parseGroup(req.params.group)
