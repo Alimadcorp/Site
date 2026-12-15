@@ -252,7 +252,7 @@ app.post('/birthday/:group', rateLimit, async (req, res) => {
   }
 })
 
-app.get('/api/mac/:mac', async (req, res) => {
+app.get('/mac/:mac', async (req, res) => {
   try {
     const response = await fetch(
       `https://api.maclookup.app/v2/macs/${encodeURIComponent(req.params.mac)}`
