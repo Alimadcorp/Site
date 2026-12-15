@@ -252,6 +252,18 @@ app.post('/birthday/:group', rateLimit, async (req, res) => {
   }
 })
 
+app.get('/api/mac/:mac', async (req, res) => {
+  try {
+    const response = await fetch(
+      `https://api.maclookup.app/v2/macs/${encodeURIComponent(req.params.mac)}`
+    );
+    const data = await response.json();
+    res.json(data);
+  } catch (err) {
+    res.status(502).json({ err, success: false, found: false });
+  }
+});
+
 if (!process.env.VERCEL) {
   app.listen(5501, () => console.log('Meow'))
 }
