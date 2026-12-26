@@ -11,7 +11,7 @@ function setFont(font) {
   };
 }
 
-const setUbuntu = () => { setFont("Ubuntu"); readmode.style.display = "none"; }
+const setUbuntu = () => { setFont("Lexend"); readmode.style.display = "none"; }
 const setExcalifont = () => setFont("Excalifont");
 
 let finito = false;
