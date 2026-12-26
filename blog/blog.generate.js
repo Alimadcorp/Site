@@ -6,7 +6,7 @@ const cheerio = require('cheerio');
 
 const blogDir = __dirname;
 const base = 'https://alimad.co/blog';
-const favicon = 'https://blog.alimad.co/favicon.ico';
+const favicon = 'https://cdn.alimad.co/f/static/icon/favicon.png';
 
 function escapeHtml(s) {
   return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -161,20 +161,10 @@ function tree(dir, fileList = []) {
   return fileList;
 }
 
-function setMetaTag($, property, content, isName = false) {
-  const attribute = isName ? 'name' : 'property';
-  const selector = `meta[${attribute}="${property}"]`;
-
-  if ($(selector).length) {
-    $(selector).attr('content', content);
-  } else {
-    $('head').append(`    <meta ${attribute}="${property}" content="${content}">\n`);
-  }
-}
-
 function processFile(filePath) {
-  const htmlContent = fs.readFileSync(filePath, 'utf8');
+  let htmlContent = fs.readFileSync(filePath, 'utf8');
   const $ = cheerio.load(htmlContent, { decodeEntities: false });
+
   if ($('#saturated').length) {
     console.log(`Skipping (Already Saturated): ${filePath}`);
     return;
@@ -187,38 +177,49 @@ function processFile(filePath) {
   if (!title) title = $('title').text().replace(' | Alimad Co: Blogs', '').trim();
   const fullTitle = `${title} | Alimad Co: Blogs`;
 
-  let descriptionText = $('#blogContent').text() || $('main').text();
-  let description = descriptionText
-    .replace(/\s+/g, ' ')
-    .trim()
-    .substring(0, 150);
-  if (description.length === 150) description += '...';
-
-  let imageUrl = favicon;
-  const firstBlogImg = $('#blogContent img').first().attr('src') || $('img').first().attr('src');
-
-  if (firstBlogImg && firstBlogImg.startsWith('http')) {
-    imageUrl = firstBlogImg;
-  }
-
   const relativePath = path.relative(blogDir, filePath)
     .replace(/\\/g, '/')
     .replace(/\/index\.html$/, '')
     .replace(/\.html$/, '');
-  const url = relativePath === 'index' ? base : `${base}/${relativePath}`;
+  const slug = relativePath === 'index' ? '' : relativePath;
+  const url = slug ? `${base}/${slug}` : base;
 
-  $('title').text(fullTitle);
-  setMetaTag($, 'description', description, true);
+  const navLink = $('nav a[href="/blog/NAME"]');
+  if (navLink.length && slug) {
+    navLink.attr('href', `/blog/${slug}`).text(`/${slug}`);
+  }
 
-  if ($('link[rel="canonical"]').length) {
-    $('link[rel="canonical"]').attr('href', url);
-  } else {
-    $('head').append(`    <link rel="canonical" href="${url}">\n`);
+  const blogContentElement = $('#blogContent');
+  let plainText = '';
+
+  if (blogContentElement.length) {
+    const rawText = blogContentElement.text().trim();
+    plainText = rawText.replace(/\s+/g, ' ').trim();
+    const parsedHtmlString = parseToHTML(rawText);
+    blogContentElement.replaceWith(`<div id="blogContent" class="text-neutral-300">\n${parsedHtmlString}\n</div>`);
+  }
+
+  const words = plainText ? plainText.split(' ').filter(Boolean).length : 0;
+  const readTime = Math.max(1, Math.ceil(words / 200));
+
+  $('span').each((_, el) => {
+    const txt = $(el).text().trim();
+    if (txt === 'X min read') $(el).text(`${readTime} min read`);
+    if (txt === '339 words') $(el).text(`${words} words`);
+  });
+
+  const descriptionText = plainText || $('main').text().replace(/\s+/g, ' ').trim();
+  let description = descriptionText.substring(0, 150);
+  if (descriptionText.length > 150) description += '...';
+
+  let imageUrl = favicon;
+  const firstBlogImg = $('#blogContent img').first().attr('src') || $('img').first().attr('src');
+  if (firstBlogImg && firstBlogImg.startsWith('http')) {
+    imageUrl = firstBlogImg;
   }
 
   const rawDate = $('#publishDate').text().trim();
   let isoDate = new Date().toISOString().split('T')[0];
-
   if (rawDate) {
     const cleanDateStr = rawDate.replace(/\bSept\b/i, 'Sep');
     const parsedDate = new Date(cleanDateStr);
@@ -227,52 +228,43 @@ function processFile(filePath) {
     }
   }
 
-  setMetaTag($, 'og:type', 'article');
-  setMetaTag($, 'og:title', fullTitle);
-  setMetaTag($, 'og:description', description);
-  setMetaTag($, 'og:url', url);
-  setMetaTag($, 'og:image', imageUrl);
-  setMetaTag($, 'og:site_name', 'Alimad Co');
+  const schemaData = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": title,
+    "datePublished": isoDate,
+    "description": description,
+    "image": imageUrl
+  };
 
-  setMetaTag($, 'twitter:card', 'summary_large_image', true);
-  setMetaTag($, 'twitter:title', fullTitle, true);
-  setMetaTag($, 'twitter:description', description, true);
-  setMetaTag($, 'twitter:image', imageUrl, true);
+  const headTags = `
+  <title>${escapeHtml(fullTitle)}</title>
+  <meta name="description" content="${escapeHtml(description)}">
+  <link rel="canonical" href="${escapeHtml(url)}">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="${escapeHtml(fullTitle)}">
+  <meta property="og:description" content="${escapeHtml(description)}">
+  <meta property="og:url" content="${escapeHtml(url)}">
+  <meta property="og:image" content="${escapeHtml(imageUrl)}">
+  <meta property="og:site_name" content="Alimad Co">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${escapeHtml(fullTitle)}">
+  <meta name="twitter:description" content="${escapeHtml(description)}">
+  <meta name="twitter:image" content="${escapeHtml(imageUrl)}">
+  <script type="application/ld+json">
+${JSON.stringify(schemaData, null, 2)}
+  </script>`.trim();
 
-  let jsonLdScript = $('script[type="application/ld+json"]');
-  let schemaData = {};
+  $('body').append('\n  <div id="saturated" style="display: none;"></div>\n');
 
-  if (jsonLdScript.length) {
-    try {
-      schemaData = JSON.parse(jsonLdScript.html());
-    } catch (e) {
-      schemaData = {};
-    }
-  }
-
-  schemaData["@context"] = "https://schema.org";
-  schemaData["@type"] = "BlogPosting";
-  schemaData["headline"] = title;
-  schemaData["datePublished"] = isoDate;
-  schemaData["description"] = description;
-  schemaData["image"] = imageUrl;
-
-  if (jsonLdScript.length) {
-    jsonLdScript.html(JSON.stringify(schemaData, null, 2));
+  let output = $.html();
+  if (output.includes('<!--OpenGraphEntryPoint-->')) {
+    output = output.replace('<!--OpenGraphEntryPoint-->', headTags);
   } else {
-    $('head').append(`<script type="application/ld+json">\n${JSON.stringify(schemaData, null, 2)}\n</script>\n`);
+    output = output.replace('<head>', `<head>\n  ${headTags}`);
   }
 
-  const blogContentElement = $('#blogContent');
-  if (blogContentElement.length) {
-    const rawText = blogContentElement.text().trim().replaceAll(/\n+/g, "\n");
-    const parsedHtmlString = parseToHTML(rawText);
-    blogContentElement.replaceWith(`<div id="blogContent" class="text-neutral-300">\n${parsedHtmlString}\n</div>`);
-  }
-
-  $('body').append('\n<div id="saturated" style="display: none;"></div>\n');
-
-  fs.writeFileSync(filePath, $.html());
+  fs.writeFileSync(filePath, output);
 }
 
 try {

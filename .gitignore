@@ -7,10 +7,10 @@ package-lock.json
 .env
 .hidden
 blog/2026.md
-
 .vercel
-
 .history.txt
 todo.txt
 givaway.txt
 scr.js
+.vscode
+*.lock
