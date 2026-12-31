@@ -50,13 +50,19 @@
   </url>
   <url>
     <loc>https://alimad.co/blog</loc>
-    <lastmod>2026-07-20</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://alimad.co/blog/2026.md</loc>
-    <lastmod>2026-11-30</lastmod>
+    <loc>https://alimad.co/blog/2026</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://alimad.co/blog/2026.txt</loc>
+    <lastmod>2026-12-31</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -80,7 +86,7 @@
   </url>
   <url>
     <loc>https://alimad.co/blog/goodbye-slack</loc>
-    <lastmod>2026-07-14</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
